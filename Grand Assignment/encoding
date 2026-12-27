@@ -1,0 +1,103 @@
+.data
+instructions:
+    .word 0x007302B3
+    .word 0x00A48413
+    .word 0x00A5A623
+    .word 0x00D60863
+    .word 0x12345737
+    .word 0x020007EF
+
+msg_instruction: .asciz "\nInstruction fields:\n"
+msg_opcode:      .asciz "Opcode: "
+msg_rd:          .asciz "rd: "
+msg_rs1:         .asciz "rs1: "
+msg_funct3:      .asciz "funct3: "
+newline:         .asciz "\n"
+
+.text
+.globl main
+
+main:
+    la s1, instructions
+    li s2, 6
+
+decode_loop:
+    beq s2, zero, exit
+
+    lw s0, 0(s1)
+
+    la a0, msg_instruction
+    li a7, 4
+    ecall
+
+    # Extract and print Opcode (bits 6:0)
+    andi t0, s0, 127
+
+    la a0, msg_opcode
+    li a7, 4
+    ecall
+
+    mv a0, t0
+    li a7, 1
+    ecall
+
+    la a0, newline
+    li a7, 4
+    ecall
+
+    # Extract and print rd (bits 11:7)
+    srli t0, s0, 7
+    andi t0, t0, 31
+
+    la a0, msg_rd
+    li a7, 4
+    ecall
+
+    mv a0, t0
+    li a7, 1
+    ecall
+
+    la a0, newline
+    li a7, 4
+    ecall
+
+    # Extract and print rs1 (bits 19:15)
+    srli t0, s0, 15
+    andi t0, t0, 31
+
+    la a0, msg_rs1
+    li a7, 4
+    ecall
+
+    mv a0, t0
+    li a7, 1
+    ecall
+
+    la a0, newline
+    li a7, 4
+    ecall
+
+    # Extract and print funct3 (bits 14:12)
+    srli t0, s0, 12
+    andi t0, t0, 7
+
+    la a0, msg_funct3
+    li a7, 4
+    ecall
+
+    mv a0, t0
+    li a7, 1
+    ecall
+
+    la a0, newline
+    li a7, 4
+    ecall
+
+    addi s1, s1, 4
+    addi s2, s2, -1
+
+    j decode_loop
+
+exit:
+    li a7, 10
+    ecall

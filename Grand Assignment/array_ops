@@ -1,0 +1,172 @@
+.data
+array:      .word 10, -5, 20, -15, 30, 8, -2, 40, -10, 25, 6, -4
+
+msg_sum:    .asciz "Sum: "
+msg_min:    .asciz "\nMinimum: "
+msg_max:    .asciz "\nMaximum: "
+msg_neg:    .asciz "\nNegative count: "
+newline:    .asciz "\n"
+
+result_sum: .word 0
+result_min: .word 0
+result_max: .word 0
+result_neg: .word 0
+
+.text
+.globl main
+
+main:
+    # 1. Calculate Sum
+    la a0, array
+    li a1, 12
+    jal ra, sum_array
+    la t0, result_sum
+    sw a0, 0(t0)
+
+    # 2. Find Minimum
+    la a0, array
+    li a1, 12
+    jal ra, find_min
+    la t0, result_min
+    sw a0, 0(t0)
+
+    # 3. Find Maximum
+    la a0, array
+    li a1, 12
+    jal ra, find_max
+    la t0, result_max
+    sw a0, 0(t0)
+
+    # 4. Count Negative Numbers
+    la a0, array
+    li a1, 12
+    jal ra, count_negative
+    la t0, result_neg
+    sw a0, 0(t0)
+
+    # Print Sum
+    la a0, msg_sum
+    li a7, 4            # RARS ecall 4: Print string (address in a0)
+    ecall
+
+    la t0, result_sum
+    lw a0, 0(t0)
+    li a7, 1            # RARS ecall 1: Print integer (value in a0)
+    ecall
+
+    # Print Minimum
+    la a0, msg_min
+    li a7, 4
+    ecall
+
+    la t0, result_min
+    lw a0, 0(t0)
+    li a7, 1
+    ecall
+
+    # Print Maximum
+    la a0, msg_max
+    li a7, 4
+    ecall
+
+    la t0, result_max
+    lw a0, 0(t0)
+    li a7, 1
+    ecall
+
+    # Print Negative Count
+    la a0, msg_neg
+    li a7, 4
+    ecall
+
+    la t0, result_neg
+    lw a0, 0(t0)
+    li a7, 1
+    ecall
+
+    # Exit Program
+    li a7, 10           # RARS ecall 10: Exit
+    ecall
+
+
+# --- Subroutines ---
+
+sum_array:
+    mv t0, a0
+    mv t1, a1
+    li t2, 0
+
+sum_loop:
+    beq t1, zero, sum_done
+    lw t3, 0(t0)
+    add t2, t2, t3
+    addi t0, t0, 4
+    addi t1, t1, -1
+    j sum_loop
+
+sum_done:
+    mv a0, t2
+    ret
+
+
+find_min:
+    lw t2, 0(a0)
+    addi t0, a0, 4
+    addi t1, a1, -1
+
+min_loop:
+    beq t1, zero, min_done
+    lw t3, 0(t0)
+    bge t3, t2, min_next
+    mv t2, t3
+
+min_next:
+    addi t0, t0, 4
+    addi t1, t1, -1
+    j min_loop
+
+min_done:
+    mv a0, t2
+    ret
+
+
+find_max:
+    lw t2, 0(a0)
+    addi t0, a0, 4
+    addi t1, a1, -1
+
+max_loop:
+    beq t1, zero, max_done
+    lw t3, 0(t0)
+    ble t3, t2, max_next
+    mv t2, t3
+
+max_next:
+    addi t0, t0, 4
+    addi t1, t1, -1
+    j max_loop
+
+max_done:
+    mv a0, t2
+    ret
+
+
+count_negative:
+    mv t0, a0
+    mv t1, a1
+    li t2, 0
+
+negative_loop:
+    beq t1, zero, negative_done
+    lw t3, 0(t0)
+    bge t3, zero, negative_next
+    addi t2, t2, 1
+
+negative_next:
+    addi t0, t0, 4
+    addi t1, t1, -1
+    j negative_loop
+
+negative_done:
+    mv a0, t2
+    ret
